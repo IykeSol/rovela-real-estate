@@ -15,8 +15,12 @@ async function prepare() {
   db.on('error', () => {}); // a dropped connection also fails the query below
   try {
     await db.connect();
-    await db.query('CREATE SCHEMA IF NOT EXISTS n8n');
-    await db.query('REVOKE ALL ON SCHEMA n8n FROM PUBLIC');
+    // Only the first start creates it. Several copies changing it at once would get in each other's way.
+    const made = await db.query("SELECT 1 FROM pg_namespace WHERE nspname = 'n8n'");
+    if (!made.rows.length) {
+      await db.query('CREATE SCHEMA IF NOT EXISTS n8n');
+      await db.query('REVOKE ALL ON SCHEMA n8n FROM PUBLIC');
+    }
     const { rows } = await db.query(
       `SELECT rolname FROM pg_roles
        WHERE rolname IN ('authenticated', 'anonymous') AND has_schema_privilege(rolname, 'n8n', 'USAGE')`);
