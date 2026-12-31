@@ -10,26 +10,29 @@ A visitor writes in their own words. An n8n workflow checks the message, takes o
 
 | Folder | What it is |
 |---|---|
-| `site/` | The website: plain HTML, CSS and JavaScript, plus two small server functions |
+| `site/` | The website, built with Next.js and React |
 | `n8n/` | Runs n8n as a container on Vercel with a Postgres database |
 | `workflows/` | The enquiry workflow, ready to import into n8n |
 
 ## Run the website on your computer
 
-You need Node.js 20 or newer.
+You need Node.js 20.9 or newer.
 
 ```
-node site/dev-server.js
+cd site
+npm install
+npm run dev
 ```
 
-Then open http://localhost:4321. To send enquiries, set these two values first:
+Then open http://localhost:4321. Put these settings in `site/.env.local` first, or the form cannot send:
 
 | Setting | Value |
 |---|---|
 | `N8N_URL` | The address of your n8n |
 | `ROVELA_WEBSITE_SECRET` | The secret your n8n checks in the `x-rovela-key` header |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | The email shown to visitors (optional) |
 
-Keep both out of the code. On Vercel, add them under the project's environment variables.
+Keep `.env.local` out of the code. On Vercel, add the settings under the project's environment variables.
 
 ## Set up the workflow
 

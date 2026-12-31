@@ -1,3 +1,4 @@
-dev-server.js
+node_modules
+.next
 CREDITS.md
 .env*

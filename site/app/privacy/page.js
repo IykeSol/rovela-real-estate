@@ -1,0 +1,20 @@
+import { PageHead } from '@/components/Parts';
+import Mail from '@/components/Mail';
+import { phone, contactEmail } from '@/lib/content';
+
+export const metadata = { title: 'Privacy', description: 'How Rovela uses the details you send.', alternates: { canonical: '/privacy' } };
+
+export default function Privacy() {
+  return (
+    <>
+      <PageHead title="How we use your details" />
+      <div className="legal">
+        <p>When you send us a message, we save it with your name, email and phone number so an agent can contact you.</p>
+        <h2>The automatic reply</h2>
+        <p>The first reply is written by software, using Google Gemini. We take out the name, email and phone number you enter before your message goes to Google. Google may keep and review the rest, so please leave out bank details and other private information.</p>
+        <h2>Removing your details</h2>
+        <p>Call <a href={phone.link}>{phone.shown}</a>{contactEmail && <> or email <Mail /></>} and ask us to delete them.</p>
+      </div>
+    </>
+  );
+}
