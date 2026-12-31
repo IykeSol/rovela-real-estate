@@ -5,6 +5,7 @@
       "id": "228d5d79-6a51-461d-a39a-b54f21926b4b",
       "name": "Receive Enquiry",
       "webhookId": "8388db0c-5da2-4e7f-ab4c-085d8cc3f3c2",
+      "notes": "Only the Rovela website knows the secret header, so strangers cannot use up the Gemini limit.",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.3,
       "position": [
@@ -17,8 +18,7 @@
         "responseMode": "responseNode",
         "options": {},
         "authentication": "headerAuth"
-      },
-      "notes": "Only the Rovela website knows the secret header, so strangers cannot use up the Gemini limit."
+      }
     },
     {
       "id": "02d0e9fd-3d5b-46df-a801-d58097664640",
@@ -535,6 +535,33 @@
         "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"greeting\": {\n      \"type\": \"string\",\n      \"description\": \"Hello for English or Pidgin. For any other language, the usual greeting word in it, such as Bonjour. No name and no punctuation\"\n    },\n    \"intent\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"buy\",\n        \"rent\",\n        \"sell\",\n        \"invest\",\n        \"other\"\n      ],\n      \"description\": \"What the person wants to do\"\n    },\n    \"property_type\": {\n      \"type\": \"string\",\n      \"description\": \"For example apartment, duplex, land, office. Empty text if not mentioned\"\n    },\n    \"location\": {\n      \"type\": \"string\",\n      \"description\": \"Area and city they mention. Empty text if not mentioned\"\n    },\n    \"bedrooms\": {\n      \"type\": \"string\",\n      \"description\": \"Number of bedrooms as digits. Empty text if not mentioned\"\n    },\n    \"budget\": {\n      \"type\": \"string\",\n      \"description\": \"Budget exactly as they wrote it, with currency. Empty text if not mentioned\"\n    },\n    \"timeline\": {\n      \"type\": \"string\",\n      \"description\": \"When they want to move, view or sell. Empty text if not mentioned\"\n    },\n    \"priority\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"hot\",\n        \"warm\",\n        \"cold\"\n      ],\n      \"description\": \"hot: clear need plus a budget or a date within a month. warm: clear need but few details. cold: vague, off-topic or just looking\"\n    },\n    \"summary\": {\n      \"type\": \"string\",\n      \"description\": \"One sentence for the agent, always in English, under 25 words\"\n    },\n    \"reply\": {\n      \"type\": \"string\",\n      \"description\": \"The reply to the person: 2 to 4 friendly sentences, no greeting and no sign-off\"\n    }\n  },\n  \"required\": [\n    \"greeting\",\n    \"intent\",\n    \"property_type\",\n    \"location\",\n    \"bedrooms\",\n    \"budget\",\n    \"timeline\",\n    \"priority\",\n    \"summary\",\n    \"reply\"\n  ]\n}",
         "autoFix": false
       }
+    },
+    {
+      "id": "5b0c7c1e-6a0e-4d0b-9f0e-2f6f0c7c9a11",
+      "name": "Email Alert",
+      "disabled": true,
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "position": [
+        1740,
+        200
+      ],
+      "parameters": {
+        "fromEmail": "",
+        "toEmail": "",
+        "subject": "=New enquiry ({{ $json.priority || 'new' }}): {{ $json.name }}{{ $json.location ? ', ' + $json.location : '' }}",
+        "emailFormat": "text",
+        "text": "=You have a new enquiry from the Rovela website.\n\n{{ $json.name }}\nEmail: {{ $json.email }}\nPhone: {{ $json.phone || 'not given' }}\n\nWHAT THEY WROTE\n{{ $json.message }}\n\nWHAT WE UNDERSTOOD\nWants to: {{ $json.intent || 'not clear' }}\nProperty: {{ $json.property_type || 'not given' }}\nPlace: {{ $json.location || 'not given' }}\nBedrooms: {{ $json.bedrooms || 'not given' }}\nBudget: {{ $json.budget || 'not given' }}\nWhen: {{ $json.timeline || 'not given' }}\nPriority: {{ $json.priority || 'not set' }}\nIn short: {{ $json.summary || 'not given' }}\n\nTHE REPLY THEY ALREADY GOT ON THE WEBSITE\n{{ $json.reply }}\n\nThat reply was automatic. Someone still needs to contact them.\nPress Reply to write to {{ $json.email }}.",
+        "options": {
+          "appendAttribution": false,
+          "replyTo": "={{ $json.email }}"
+        }
+      },
+      "webhookId": "6721cebf-ca45-4f3e-b70b-7924162ae72d"
     }
   ],
   "connections": {
@@ -634,6 +661,11 @@
         [
           {
             "node": "Reply: Enquiry Received",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Alert",
             "type": "main",
             "index": 0
           }
