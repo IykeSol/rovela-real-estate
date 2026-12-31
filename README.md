@@ -2,6 +2,8 @@
 
 A property website for Nigeria with an enquiry form that replies in seconds.
 
+Live site: https://rovela-real-estate.vercel.app
+
 A visitor writes in their own words. An n8n workflow checks the message, takes out the name, email and phone number they entered, asks Google Gemini to read it, saves the lead and sends a reply back to the page. If Gemini is busy, the visitor gets a standard reply and the lead is still saved.
 
 ## What's inside
