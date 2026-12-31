@@ -48,14 +48,21 @@ export function limiter(most) {
 
 export async function callN8n(path, body) {
   if (!site() || !secret()) throw new Error('settings missing');
-  if (!(await ready(30000))) throw new Error('n8n is not awake');
-  return fetch(`${site()}/webhook/${path}`, {
-    method: 'POST',
-    cache: 'no-store',
-    headers: { 'content-type': 'application/json', 'x-rovela-key': secret() },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(25000),
-  });
+  if (!(await ready(25000))) throw new Error('n8n is not awake');
+  const end = Date.now() + 10000;
+  for (;;) {
+    const res = await fetch(`${site()}/webhook/${path}`, {
+      method: 'POST',
+      cache: 'no-store',
+      headers: { 'content-type': 'application/json', 'x-rovela-key': secret() },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(25000),
+    });
+    // A copy of n8n that is still starting doesn't know the address yet and answers 404. It has not read the message, so sending again is safe.
+    if (res.status !== 404 || Date.now() > end) return res;
+    await res.text();
+    await new Promise((r) => setTimeout(r, 1500));
+  }
 }
 
 // The website never shows long dashes, so take them out of automatic replies too.

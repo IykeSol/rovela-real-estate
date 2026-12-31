@@ -1043,6 +1043,21 @@
         }
       },
       "disabled": true
+    },
+    {
+      "id": "f21823e5-e12d-4808-a6a7-53af508986fd",
+      "name": "Stop: Not Saved",
+      "notes": "Marks the run as failed, so the error alert is sent. The visitor already has an answer.",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1780,
+        580
+      ],
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "={{ $('Receive Enquiry').isExecuted ? 'A new enquiry could not be saved. The customer was asked to try again or call. Please contact them:\\n\\nName: ' + $('Receive Enquiry').first().json.body.name + '\\nEmail: ' + $('Receive Enquiry').first().json.body.email + '\\nPhone: ' + ($('Receive Enquiry').first().json.body.phone || 'not given') + '\\nMessage: ' + $('Receive Enquiry').first().json.body.message : 'A chat message could not be saved. The customer was asked to try again or call. It belongs to lead number ' + $('Receive Follow-up').first().json.body.lead_id + ':\\n\\n' + $('Receive Follow-up').first().json.body.message }}"
+      }
     }
   ],
   "connections": {
@@ -1314,6 +1329,17 @@
           }
         ],
         []
+      ]
+    },
+    "Reply: Not Saved": {
+      "main": [
+        [
+          {
+            "node": "Stop: Not Saved",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

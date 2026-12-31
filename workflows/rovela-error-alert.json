@@ -1,0 +1,57 @@
+{
+  "name": "Rovela - Error Alert",
+  "nodes": [
+    {
+      "id": "ce7c2e07-c55e-455e-a0e5-94fdce67d188",
+      "name": "When Something Fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b27d7d83-6152-4d8f-a143-2254dad1e305",
+      "name": "Email Error",
+      "webhookId": "6aca51c0-e71b-422f-aa1f-29c811503d8a",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "position": [
+        240,
+        0
+      ],
+      "disabled": true,
+      "parameters": {
+        "fromEmail": "",
+        "toEmail": "",
+        "subject": "Problem with the Rovela website automation",
+        "emailFormat": "text",
+        "text": "=Something went wrong in the automation behind the Rovela website.\n\nWHAT HAPPENED\n{{ $json.execution?.error?.message || $json.trigger?.error?.message || 'No details were given.' }}\n\nWHERE\nWorkflow: {{ $json.workflow?.name || 'unknown' }}\nStep: {{ $json.execution?.lastNodeExecuted || 'before the first step' }}\nTime: {{ $now.setZone('Africa/Lagos').toFormat('d LLLL yyyy, HH:mm') }} (Nigeria)\n\n{{ $json.execution?.url ? 'See it in n8n: ' + $json.execution.url : '' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When Something Fails": {
+      "main": [
+        [
+          {
+            "node": "Email Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -14,6 +14,7 @@ const STORE = path.join(os.homedir(), 'n8n-local', 'rovela-online.json');
 const WORKFLOW = 'Rovela - Property Enquiry';
 const NODE = 'Email Alert';
 const CUSTOMER = 'Email Customer';
+const ERRORS = 'Rovela - Error Alert'; // optional second workflow that reports failures
 const GMAIL = { host: 'smtp.gmail.com', port: 465, secure: true };
 const visible = (text) => text.replace(/[^\x21-\x7E]/g, '');
 const isEmail = (text) => /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/.test(text);
@@ -69,7 +70,7 @@ async function wake(site) {
 }
 
 // Stores the password in n8n, then switches the email step on. Returns the new credential's id.
-async function connect(o, { user, password, mail = GMAIL, workflow = WORKFLOW }) {
+async function connect(o, { user, password, mail = GMAIL, workflow = WORKFLOW, errors = ERRORS }) {
   const found = (await n8n(o, 'GET', '/workflows?name=' + encodeURIComponent(workflow))).data.filter((w) => w.name === workflow);
   if (found.length !== 1) throw new Error(`Found ${found.length} workflows called "${workflow}", expected one.`);
   const w = await n8n(o, 'GET', '/workflows/' + found[0].id);
@@ -97,6 +98,19 @@ async function connect(o, { user, password, mail = GMAIL, workflow = WORKFLOW })
   } catch (error) {
     await n8n(o, 'DELETE', '/credentials/' + credential.id).catch(() => {});
     throw error;
+  }
+  const report = (await n8n(o, 'GET', '/workflows?name=' + encodeURIComponent(errors))).data.find((x) => x.name === errors);
+  if (report) {
+    const e = await n8n(o, 'GET', '/workflows/' + report.id);
+    for (const n of e.nodes.filter((x) => x.type === 'n8n-nodes-base.emailSend')) {
+      n.parameters.fromEmail = `Rovela website <${user}>`;
+      n.parameters.toEmail = user;
+      n.credentials = { smtp: { id: credential.id, name: 'Rovela Email' } };
+      delete n.disabled;
+    }
+    await n8n(o, 'PUT', '/workflows/' + e.id, { name: e.name, nodes: e.nodes, connections: e.connections, settings: { executionOrder: 'v1' } });
+    const now = await n8n(o, 'GET', '/workflows/' + e.id);
+    if (!now.active || (now.activeVersionId && now.activeVersionId !== now.versionId)) await n8n(o, 'POST', `/workflows/${e.id}/activate`);
   }
   if (old) await n8n(o, 'DELETE', '/credentials/' + old).catch(() => {}); // the one this step used before
   return credential.id;

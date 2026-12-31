@@ -12,7 +12,7 @@ A visitor writes in their own words. An n8n workflow checks the message, takes o
 |---|---|
 | `site/` | The website, built with Next.js and React |
 | `n8n/` | Runs n8n as a container on Vercel with a Postgres database |
-| `workflows/` | The enquiry workflow, ready to import into n8n |
+| `workflows/` | The enquiry workflow and the error alert, ready to import into n8n |
 
 ## Run the website on your computer
 
@@ -40,7 +40,8 @@ Keep `.env.local` out of the code. On Vercel, add the settings under the project
 2. Create a data table called `rovela_leads` with these text columns: name, email, phone, message, intent, property_type, location, bedrooms, budget, timeline, priority, summary, reply, handled_by.
 3. Add a Google Gemini credential to the Gemini node, and a Header Auth credential named `x-rovela-key` to both webhooks.
 4. Switch the workflow on.
-5. To get an email for each enquiry and send the customer a confirmation, run `node n8n/connect-email.js`. It needs a Gmail address and a Google app password.
+5. For error alerts, also import `workflows/rovela-error-alert.json`, then choose it as the Error Workflow in the enquiry workflow's settings.
+6. To get an email for each enquiry and send the customer a confirmation, run `node n8n/connect-email.js`. It needs a Gmail address and a Google app password.
 
 ## Photos and fonts
 
