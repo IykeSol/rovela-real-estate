@@ -1,4 +1,4 @@
-// Sends an email to your own mailbox for each new enquiry. Run it yourself: node n8n/connect-email.js
+// Emails you about each new enquiry, and sends the customer one confirmation. Run it yourself: node n8n/connect-email.js
 // It asks for a Gmail address and a Google app password (the password is never shown).
 // The password is stored in your online n8n only. It is not saved on this computer.
 const fs = require('fs');
@@ -13,6 +13,7 @@ const { Writable } = require('stream');
 const STORE = path.join(os.homedir(), 'n8n-local', 'rovela-online.json');
 const WORKFLOW = 'Rovela - Property Enquiry';
 const NODE = 'Email Alert';
+const CUSTOMER = 'Email Customer';
 const GMAIL = { host: 'smtp.gmail.com', port: 465, secure: true };
 const visible = (text) => text.replace(/[^\x21-\x7E]/g, '');
 const isEmail = (text) => /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/.test(text);
@@ -83,6 +84,12 @@ async function connect(o, { user, password, mail = GMAIL, workflow = WORKFLOW })
     step.parameters.toEmail = user;
     step.credentials = { smtp: { id: credential.id, name: 'Rovela Email' } };
     delete step.disabled;
+    const customer = w.nodes.find((n) => n.name === CUSTOMER);
+    if (customer) {
+      customer.parameters.fromEmail = `Rovela Real Estate <${user}>`;
+      customer.credentials = step.credentials;
+      delete customer.disabled;
+    }
     const settings = Object.fromEntries(Object.entries(w.settings || {}).filter(([k]) => ['executionOrder', 'timezone', 'saveManualExecutions', 'saveDataErrorExecution', 'saveDataSuccessExecution', 'saveExecutionProgress', 'executionTimeout', 'errorWorkflow'].includes(k)));
     await n8n(o, 'PUT', '/workflows/' + w.id, { name: w.name, nodes: w.nodes, connections: w.connections, settings });
     const now = await n8n(o, 'GET', '/workflows/' + w.id);

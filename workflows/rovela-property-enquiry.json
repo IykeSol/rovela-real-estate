@@ -226,7 +226,7 @@
             {
               "id": "cc601cff-e188-43a0-abbb-3da914ebcf63",
               "name": "reply",
-              "value": "={{ $('Remove Personal Details').item.json.leadId ? $json.output.reply : ($json.output.greeting || \"Hi\").replace(/^abeg$/i, \"Hello\") + ' ' + $('Remove Personal Details').item.json.firstName + ',\\n\\n' + $json.output.reply + '\\n\\nRovela Real Estate' }}",
+              "value": "={{ $('Remove Personal Details').item.json.leadId ? $json.output.reply : ($json.output.greeting || \"Hi\").replace(/^abeg$/i, \"Hello\") + ' ' + $('Remove Personal Details').item.json.firstName + ',\\n\\n' + $json.output.reply.replace(/^(hello|hi|hey)( there)?[!.]\\s+/i, '') + '\\n\\nRovela Real Estate' }}",
               "type": "string"
             },
             {
@@ -933,6 +933,116 @@
         },
         "options": {}
       }
+    },
+    {
+      "id": "d9efce6e-3ff7-43a8-ad07-1365b868f716",
+      "name": "Recent Enquiries",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1780,
+        420
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "rovela_leads"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "condition": "eq",
+              "keyValue": "={{ $json.email }}"
+            },
+            {
+              "keyName": "createdAt",
+              "condition": "gt",
+              "keyValue": "={{ $now.minus({ days: 1 }).toUTC().toISO() }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 4
+      }
+    },
+    {
+      "id": "9f9e7f72-8ae6-40ca-a36e-2da75b552373",
+      "name": "OK to Email?",
+      "notes": "At most three confirmations a day to one address, so nobody can use the form to flood a stranger.",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "executeOnce": true,
+      "position": [
+        2000,
+        420
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "62a08e48-7b80-4d59-a0de-cd3e2d4c72be",
+              "leftValue": "={{ $('Recent Enquiries').all().length <= 3 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "e5f8383f-cc44-491b-a4cb-b59d16be71d9",
+              "leftValue": "={{ /^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$/.test($('Save Lead').first().json.email) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9aca17dd-aef5-4c53-a0ef-3ae2a68b405d",
+      "name": "Email Customer",
+      "webhookId": "560c1abd-11ca-4a3b-a74e-b296dea5c8b3",
+      "notes": "One confirmation for each new enquiry, never for chat messages. A reply that contains a link, an address or a long number is left out.",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "position": [
+        2220,
+        420
+      ],
+      "parameters": {
+        "fromEmail": "",
+        "toEmail": "={{ $('Save Lead').first().json.email }}",
+        "subject": "We have your message | Rovela Real Estate",
+        "emailFormat": "text",
+        "text": "=Hello{{ /^[\\p{L}'-]+$/u.test($('Remove Personal Details').first().json.firstName) && $('Remove Personal Details').first().json.firstName.length < 31 ? ' ' + $('Remove Personal Details').first().json.firstName : '' }},\n\nThank you for writing to Rovela Real Estate. We have your message, and one of our agents will contact you soon.\n\n{{ $('Save Lead').first().json.handled_by === 'gemini' && !/https?:|www\\.|@|\\p{L}\\.\\p{L}|\\d{7}/iu.test($('Save Lead').first().json.reply.replace(/^[^\\n]*\\n\\n/, '').replace(/\\s*Rovela Real Estate\\s*$/, '')) ? 'Our first reply on the website was:\\n\\n' + $('Save Lead').first().json.reply.replace(/^[^\\n]*\\n\\n/, '').replace(/\\s*Rovela Real Estate\\s*$/, '') + '\\n\\n' : '' }}To add something, reply to this email or call 0812 683 2604.\n\nRovela Real Estate\n\nThis is an automatic confirmation. If you did not write to us, someone may have typed your address by mistake, and you can ignore it.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "disabled": true
     }
   ],
   "connections": {
@@ -1037,6 +1147,11 @@
           },
           {
             "node": "Email Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Recent Enquiries",
             "type": "main",
             "index": 0
           }
@@ -1176,6 +1291,29 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Recent Enquiries": {
+      "main": [
+        [
+          {
+            "node": "OK to Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OK to Email?": {
+      "main": [
+        [
+          {
+            "node": "Email Customer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

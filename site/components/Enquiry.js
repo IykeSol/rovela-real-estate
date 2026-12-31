@@ -117,7 +117,7 @@ export default function Enquiry() {
             <div className="trap" aria-hidden="true"><label htmlFor="website">Leave this empty</label><input tabIndex="-1" autoComplete="off" {...field('website')} /></div>
             <button className="button gold" type="submit" disabled={sending}>Send message</button>
             <p className="status" role="status">{status}</p>
-            <p className="small">You&apos;ll get an automatic reply here first, then an agent will contact you. See <Link href="/privacy">how we use your details</Link>.</p>
+            <p className="small">You&apos;ll get an automatic reply here and a confirmation by email, then an agent will contact you. See <Link href="/privacy">how we use your details</Link>.</p>
           </form>
           {chat && <button className="button line" type="button" onClick={() => setWriting(false)}>Go back to your chat</button>}
         </div>

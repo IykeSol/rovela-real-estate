@@ -55,7 +55,7 @@ export const questions = [
     { q: 'What should I put in my message?', a: "The place, the size, your budget and when you need it. Leave out anything you aren't sure about yet.", home: true },
     { q: "Can I write if I'm only looking around?", a: "Yes. Say you're just looking and we'll treat it that way.", home: true },
     { q: 'Can I write in Pidgin?', a: 'Yes. English, Pidgin, French or a mix all work.' },
-    { q: 'What happens after I send it?', a: 'An automatic reply appears on the page, usually within seconds, and shows what we understood. You can answer it right there. An agent then contacts you by phone or email.' },
+    { q: 'What happens after I send it?', a: 'An automatic reply appears on the page, usually within seconds, and shows what we understood. You can answer it right there. We also email you a confirmation. An agent then contacts you by phone or email.' },
     { q: 'Can I call instead?', a: `Yes. Our number is ${phone.shown}.`, home: true },
   ] },
   { group: 'Property', items: [

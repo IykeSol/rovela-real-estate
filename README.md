@@ -40,7 +40,7 @@ Keep `.env.local` out of the code. On Vercel, add the settings under the project
 2. Create a data table called `rovela_leads` with these text columns: name, email, phone, message, intent, property_type, location, bedrooms, budget, timeline, priority, summary, reply, handled_by.
 3. Add a Google Gemini credential to the Gemini node, and a Header Auth credential named `x-rovela-key` to both webhooks.
 4. Switch the workflow on.
-5. To get an email for each enquiry, run `node n8n/connect-email.js`. It needs a Gmail address and a Google app password.
+5. To get an email for each enquiry and send the customer a confirmation, run `node n8n/connect-email.js`. It needs a Gmail address and a Google app password.
 
 ## Photos and fonts
 
