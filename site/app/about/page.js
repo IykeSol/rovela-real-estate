@@ -20,7 +20,7 @@ export default function About() {
         <h2>From your message to the gate</h2>
         <ol>
           <li><h3>You write</h3><p>A sentence is enough. Add the place, the budget or the date if you have them.</p></li>
-          <li><h3>We reply on the page</h3><p>The first reply is automatic and shows the details we picked up.</p></li>
+          <li><h3>We reply on the page</h3><p>The first reply is automatic and shows the details we picked up. You can answer it in the same chat.</p></li>
           <li><h3>An agent contacts you</h3><p>They read your message, ask what is missing and talk through what fits.</p></li>
           <li><h3>You go and see it</h3><p>Look at the place and its papers before you pay for anything.</p></li>
         </ol>

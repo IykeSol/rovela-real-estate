@@ -2,6 +2,9 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { starts, phone } from '@/lib/content';
+import Chat from './Chat';
+
+const KEEP = 'rovela-chat'; // this browser tab only, gone when it closes
 
 const wants = { buy: 'Buy', rent: 'Rent', sell: 'Sell', invest: 'Invest' };
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -16,11 +19,12 @@ export default function Enquiry() {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('');
   const [sending, setSending] = useState(false);
-  const [reply, setReply] = useState(null);
+  const [chat, setChat] = useState(null);
+  const [writing, setWriting] = useState(true); // true shows the form, false shows the chat
+  const [arrive, setArrive] = useState(0);
   const starter = useRef('');
   const section = useRef(null);
   const box = useRef(null);
-  const card = useRef(null);
 
   // Links around the site can start the message. They never replace something the visitor typed.
   const start = useCallback((about) => {
@@ -29,22 +33,24 @@ export default function Enquiry() {
     const last = starter.current;
     setFields((f) => (!f.message.trim() || f.message === last ? { ...f, message: words } : f));
     starter.current = words;
+    setWriting(true);
     section.current.scrollIntoView();
     setTimeout(() => { const b = box.current; if (b) { b.focus({ preventScroll: true }); b.setSelectionRange(b.value.length, b.value.length); } }, 80);
   }, []);
   useEffect(() => {
     const heard = (e) => start(e.detail);
     addEventListener('rovela:start', heard);
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(KEEP));
+      if (kept?.thread?.length) { setChat(kept); setWriting(false); }
+    } catch {}
     start(new URLSearchParams(location.search).get('about'));
     return () => removeEventListener('rovela:start', heard);
   }, [start]);
 
   useEffect(() => {
-    if (!reply) return;
-    card.current.focus({ preventScroll: true });
-    const { top } = card.current.getBoundingClientRect();
-    if (top > innerHeight * 0.6 || top < 0) card.current.scrollIntoView();
-  }, [reply]);
+    if (chat) try { sessionStorage.setItem(KEEP, JSON.stringify(chat)); } catch {}
+  }, [chat]);
 
   const change = (e) => {
     const { name, value } = e.target;
@@ -67,8 +73,10 @@ export default function Enquiry() {
       const res = await fetch('/api/enquiry', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(fields) });
       const body = await res.json();
       if (!res.ok) throw Object.assign(new Error(), { shown: body.message });
-      setStatus('Sent. Our reply is on this page.');
-      setReply({ ...body, message: fields.message.trim() });
+      setStatus('');
+      setChat({ pass: body.chat, understood: body.understood, closed: false, thread: [{ from: 'you', text: fields.message.trim() }, { from: 'rovela', text: body.reply }] });
+      setWriting(false);
+      setArrive((n) => n + 1);
       setFields((f) => ({ ...f, message: '' }));
     } catch (error) {
       setStatus(error.shown || `Your message didn't go through, but it's still here. Try again, or call ${phone.shown}.`);
@@ -78,8 +86,22 @@ export default function Enquiry() {
   const field = (name) => ({ id: name, name, value: fields[name], onChange: change });
   const checked = (name) => ({ ...field(name), required: true, 'aria-invalid': Boolean(errors[name]), 'aria-describedby': `${name}-error` });
   const error = (name) => <p className="error" id={`${name}-error`}>{errors[name]}</p>;
-  const u = reply?.understood || {};
+  const u = chat?.understood || {};
   const facts = [['You want to', wants[u.intent]], ['Property', u.property_type], ['Place', u.location], ['Bedrooms', u.bedrooms === '0' ? '' : u.bedrooms], ['Budget', u.budget], ['When', u.timeline]].filter(([, v]) => v);
+
+  if (!writing && chat) return (
+    <section className="write" id="write" ref={section}>
+      <div className="write-in chatting">
+        <div className="write-form">
+          <h2>We have your message.</h2>
+          <p>An agent will contact you. If you&apos;d like to add something or answer a question, write it in the chat.</p>
+          {facts.length > 0 && <><h3>Your request</h3><dl>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{capital(String(v))}</dd></div>)}</dl></>}
+          <button className="button line" type="button" onClick={() => { setWriting(true); section.current.scrollIntoView(); }}>Ask about something else</button>
+        </div>
+        <Chat chat={chat} setChat={setChat} arrive={arrive} />
+      </div>
+    </section>
+  );
 
   return (
     <section className="write" id="write" ref={section}>
@@ -97,17 +119,9 @@ export default function Enquiry() {
             <p className="status" role="status">{status}</p>
             <p className="small">You&apos;ll get an automatic reply here first, then an agent will contact you. See <Link href="/privacy">how we use your details</Link>.</p>
           </form>
+          {chat && <button className="button line" type="button" onClick={() => setWriting(false)}>Go back to your chat</button>}
         </div>
-        {reply ? (
-          <div className="reply" ref={card} tabIndex="-1" role="region" aria-labelledby="reply-title">
-            <h3 id="reply-title">Thank you. We have your message.</h3>
-            <p className="said">&quot;{reply.message}&quot;</p>
-            <div className="letter">{reply.reply.split(/\n+/).filter(Boolean).map((line, i) => <p key={i}>{line}</p>)}</div>
-            {facts.length > 0 && <><h4>Your request</h4><dl>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{capital(String(v))}</dd></div>)}</dl></>}
-          </div>
-        ) : (
-          <div className="gable room"><img src="/images/room.webp" width="1000" height="1240" loading="lazy" alt="Bright living room with tall windows and white sofas" /></div>
-        )}
+        <div className="gable room"><img src="/images/room.webp" width="1000" height="1240" loading="lazy" alt="Bright living room with tall windows and white sofas" /></div>
       </div>
     </section>
   );

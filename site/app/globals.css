@@ -19,6 +19,7 @@ h2{font-size:clamp(36px,4.7vw,64px)}
 a{color:inherit;text-underline-offset:.18em}
 :focus-visible{outline:3px solid var(--leaf);outline-offset:3px;border-radius:4px}
 .hero :focus-visible,.top :focus-visible,.page-head :focus-visible,.note :focus-visible,.write-form :focus-visible,.contact :focus-visible,footer :focus-visible{outline-color:var(--gold)}
+.reply :focus-visible{outline-color:var(--leaf)!important}
 .skip{position:absolute;left:16px;top:-80px;z-index:9;background:var(--mist);padding:12px 18px;border-radius:8px}
 .skip:focus{top:12px}
 .button{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 28px;border:0;border-radius:8px;font:600 19px/1.2 var(--text);text-decoration:none;cursor:pointer;transition:background-color .2s}
@@ -117,10 +118,20 @@ textarea{resize:vertical;display:block}
 .legal{max-width:calc(700px + var(--pad)*2);margin:0;padding:clamp(48px,6vw,80px) var(--pad) var(--gap)}
 .legal a{overflow-wrap:anywhere}.legal h2{font-size:30px;margin:36px 0 10px}.legal>h2:first-child{margin-top:0}
 .reply h3{font-size:clamp(28px,2.6vw,36px);margin-bottom:16px}
-.said{padding-bottom:20px;border-bottom:1px solid #a9c8b6;overflow-wrap:anywhere}
-.letter{padding:20px 0 28px;font-size:21px}
-.letter p+p{margin-top:14px}
-.reply h4{font:600 19px/1.4 var(--text);margin-bottom:10px}
+.thread{display:grid;gap:20px;overflow-wrap:anywhere}
+.thread p+p{margin-top:12px}.thread>div{scroll-margin:110px 0 300px}
+.who{display:block;margin-bottom:4px;font-size:17px;font-weight:600;color:#3d6256}
+.you{justify-self:end;max-width:88%;padding:14px 18px;background:var(--sage);border-radius:8px}
+.rovela{max-width:34em}
+.writing{margin-top:20px;font-weight:600}.writing span{animation:wait 1.2s infinite}.writing span:nth-child(2){animation-delay:.2s}.writing span:nth-child(3){animation-delay:.4s}
+@keyframes wait{0%,60%,100%{opacity:1}30%{opacity:.15}}
+.answer{grid-template-columns:minmax(0,1fr);gap:0;margin-top:28px;padding-top:24px;border-top:1px solid #a9c8b6}
+.answer textarea{background:#fff;border-color:#6f9585}.answer [aria-invalid=true]{border-color:var(--alert)}
+.answer .error{color:var(--alert)}.answer .button{margin-top:14px;justify-self:start}.answer .small{margin-top:14px;color:#3d6256}
+.ended{margin-top:28px;padding-top:24px;border-top:1px solid #a9c8b6;font-weight:600}
+.line{margin-top:28px;background:none;color:inherit;border:2px solid #6f9585}.line:hover{border-color:var(--gold)}
+.chatting h3{font:600 19px/1.4 var(--text);margin-bottom:10px}.chatting .reply h3{font:400 clamp(28px,2.6vw,36px)/1.04 var(--display);margin-bottom:24px}
+.chatting dt{color:#b9d3c6}
 dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 20px}
 dt{font-size:17px;color:#3d6256}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 
@@ -217,8 +228,9 @@ footer nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr)
   .mosaic li{height:58vw}.m-house,.m-flat{grid-column:1/-1}.m-house{grid-row:auto;height:96vw!important}
   .mosaic span{font-size:21px;padding:10px 13px 9px;white-space:nowrap}
   form{grid-template-columns:minmax(0,1fr)}
+  .chatting .reply{order:-1;margin-top:clamp(20px,9vw,60px)}.line{width:100%}.you{max-width:94%}
   form .button,.words .button,.hero .button,.page-words .button,.service .button,.note .button{width:100%}
   footer{grid-template-columns:minmax(0,1fr)}footer nav{grid-template-columns:1fr 1fr}
 }
 @media (max-width:339px){.top .call{display:none}.top .burger{margin-left:auto}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.writing span{animation:none}}

@@ -4,7 +4,7 @@ A property website for Nigeria with an enquiry form that replies in seconds.
 
 Live site: https://rovela-real-estate.vercel.app
 
-A visitor writes in their own words. An n8n workflow checks the message, takes out the name, email and phone number they entered, asks Google Gemini to read it, saves the lead and sends a reply back to the page. If Gemini is busy, the visitor gets a standard reply and the lead is still saved.
+A visitor writes in their own words. An n8n workflow checks the message, takes out the name, email and phone number they entered, asks Google Gemini to read it, saves the lead and sends a reply back to the page. The visitor can answer in the same chat, up to ten times, and everything stays in one lead. If Gemini is busy, the visitor gets a standard reply and the lead is still saved.
 
 ## What's inside
 
@@ -38,7 +38,7 @@ Keep `.env.local` out of the code. On Vercel, add the settings under the project
 
 1. Import `workflows/rovela-property-enquiry.json` into n8n.
 2. Create a data table called `rovela_leads` with these text columns: name, email, phone, message, intent, property_type, location, bedrooms, budget, timeline, priority, summary, reply, handled_by.
-3. Add a Google Gemini credential to the Gemini node, and a Header Auth credential named `x-rovela-key` to the webhook.
+3. Add a Google Gemini credential to the Gemini node, and a Header Auth credential named `x-rovela-key` to both webhooks.
 4. Switch the workflow on.
 5. To get an email for each enquiry, run `node n8n/connect-email.js`. It needs a Gmail address and a Google app password.
 

@@ -10,8 +10,8 @@ export default function Privacy() {
       <PageHead title="How we use your details" />
       <div className="legal">
         <p>When you send us a message, we save it with your name, email and phone number, and send a copy to our own mailbox, so an agent can contact you.</p>
-        <h2>The automatic reply</h2>
-        <p>The first reply is written by software, using Google Gemini. We take out the name, email and phone number you enter before your message goes to Google. Google may keep and review the rest, so please leave out bank details and other private information.</p>
+        <h2>Automatic replies</h2>
+        <p>Replies in the chat on this website are written by software, using Google Gemini. We take out the name, email and phone number you enter before your messages go to Google. Google may keep and review the rest, so please leave out bank details and other private information.</p>
         <h2>Removing your details</h2>
         <p>Call <a href={phone.link}>{phone.shown}</a>{contactEmail && <> or email <Mail /></>} and ask us to delete them.</p>
       </div>
