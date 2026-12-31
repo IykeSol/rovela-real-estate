@@ -23,7 +23,8 @@ export DB_POSTGRESDB_USER="$PGUSER"
 export DB_POSTGRESDB_PASSWORD="$PGPASSWORD"
 export DB_POSTGRESDB_SSL_ENABLED=true
 export DB_POSTGRESDB_SCHEMA=n8n
-export DB_POSTGRESDB_POOL_SIZE=4
+# Vercel may run several copies at once, and they share one small database, so each takes few connections.
+export DB_POSTGRESDB_POOL_SIZE=2
 export DB_POSTGRESDB_CONNECTION_TIMEOUT=30000
 
 # The owner account is set here, so nobody can claim a new n8n first.
