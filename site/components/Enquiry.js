@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { starts, phone } from '@/lib/content';
+import { starts, times, phone } from '@/lib/content';
 import Chat from './Chat';
 
 const KEEP = 'rovela-chat'; // this browser tab only, gone when it closes
@@ -15,7 +15,7 @@ const problems = (f, starter) => ({
 });
 
 export default function Enquiry() {
-  const [fields, setFields] = useState({ message: '', name: '', phone: '', email: '', website: '' });
+  const [fields, setFields] = useState({ message: '', name: '', phone: '', when: '', email: '', website: '' });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('');
   const [sending, setSending] = useState(false);
@@ -77,7 +77,7 @@ export default function Enquiry() {
       setChat({ pass: body.chat, understood: body.understood, closed: false, thread: [{ from: 'you', text: fields.message.trim() }, { from: 'rovela', text: body.reply }] });
       setWriting(false);
       setArrive((n) => n + 1);
-      setFields((f) => ({ ...f, message: '' }));
+      setFields((f) => ({ ...f, message: '', when: '' }));
     } catch (error) {
       setStatus(error.shown || `Your message didn't go through, but it's still here. Try again, or call ${phone.shown}.`);
     } finally { clearTimeout(slow); setSending(false); }
@@ -112,8 +112,9 @@ export default function Enquiry() {
           <form onSubmit={submit} noValidate>
             <div className="field wide"><label htmlFor="message">Your message</label><textarea ref={box} rows="5" maxLength="1500" {...checked('message')} />{error('message')}</div>
             <div className="field"><label htmlFor="name">Your name</label><input autoComplete="name" maxLength="100" {...checked('name')} />{error('name')}</div>
-            <div className="field"><label htmlFor="phone">WhatsApp or phone number (optional)</label><input type="tel" autoComplete="tel" maxLength="40" {...field('phone')} /></div>
-            <div className="field wide"><label htmlFor="email">Email</label><input type="email" autoComplete="email" maxLength="200" {...checked('email')} />{error('email')}</div>
+            <div className="field"><label htmlFor="phone">WhatsApp or phone (optional)</label><input type="tel" autoComplete="tel" maxLength="40" {...field('phone')} /></div>
+            <div className="field"><label htmlFor="when">When do you need it? (optional)</label><select {...field('when')}><option value="">Choose a time</option>{Object.entries(times).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+            <div className="field"><label htmlFor="email">Email</label><input type="email" autoComplete="email" maxLength="200" {...checked('email')} />{error('email')}</div>
             <div className="trap" aria-hidden="true"><label htmlFor="website">Leave this empty</label><input tabIndex="-1" autoComplete="off" {...field('website')} /></div>
             <button className="button gold" type="submit" disabled={sending}>Send message</button>
             <p className="status" role="status">{status}</p>

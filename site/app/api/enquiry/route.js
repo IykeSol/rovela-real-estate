@@ -1,4 +1,5 @@
 import { answer, callN8n, chatPass, forVisitor, limiter, readPost, sorry, text } from '@/lib/n8n';
+import { times } from '@/lib/content';
 
 export const maxDuration = 60;
 
@@ -10,6 +11,10 @@ export async function POST(request) {
   if (refused) return refused;
   const lead = { name: text(b.name, 100), email: text(b.email, 200), phone: text(b.phone, 40), message: text(b.message, 1500), website: text(b.website, 200) };
   if (lead.name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email) || lead.message.length < 10 || lead.website) return incomplete();
+  if (Object.hasOwn(times, b.when)) {
+    const line = '\n\nWhen I need it: ' + times[b.when];
+    lead.message = lead.message.slice(0, 1500 - line.length) + line; // n8n takes 1500 characters at most
+  }
   const slow = tooMany(request);
   if (slow) return slow;
 

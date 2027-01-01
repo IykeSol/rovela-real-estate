@@ -16,6 +16,15 @@ export const pages = [
   { href: '/contact', name: 'Contact' },
 ];
 
+// The choices under "When do you need it?". The server adds the chosen one to the message.
+export const times = {
+  now: 'As soon as possible',
+  month: 'Within a month',
+  quarter: 'In 1 to 3 months',
+  later: 'In more than 3 months',
+  open: 'No date yet',
+};
+
 // How each link starts the visitor's message.
 export const starts = {
   buy: 'I want to buy ',
