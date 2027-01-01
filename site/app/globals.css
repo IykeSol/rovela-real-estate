@@ -52,7 +52,7 @@ a{color:inherit;text-underline-offset:.18em}
 .menu nav a{padding:9px 0;font:400 clamp(34px,10vw,52px)/1.15 var(--display);text-decoration:none}
 .menu nav a:hover{color:var(--gold)}
 .menu-end{display:grid;gap:2px;justify-items:start;margin-top:auto;padding:20px var(--pad) calc(28px + env(safe-area-inset-bottom));border-top:1px solid #2a5f54}
-.menu-end a{padding:9px 0;text-decoration:none;overflow-wrap:anywhere}.menu-end a:first-child{color:var(--gold);font-size:26px;font-weight:600}
+.menu-end a{padding:9px 0;text-decoration:none;overflow-wrap:anywhere}.menu-end>a:first-child{color:var(--gold);font-size:26px;font-weight:600}
 @media (prefers-reduced-motion:no-preference){
   .menu[open]{animation:drop .32s cubic-bezier(.2,.75,.25,1)}
   @keyframes drop{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
@@ -155,6 +155,10 @@ footer{background:var(--deep);color:var(--mist);display:grid;grid-template-colum
 footer nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));align-content:start;gap:0 24px}footer nav a{padding:10px 0;text-decoration:none}footer nav a:hover{text-decoration:underline}
 .credit{grid-column:1/-1;font-size:17px;color:#b9d3c6}
 
+/* WhatsApp and Telegram links */
+.apps{display:grid;justify-items:start}.contact-in .apps,.page-buttons,.page-buttons .apps{display:flex;flex-wrap:wrap;gap:12px 16px}
+.contact-in .apps{margin-top:12px}.contact-in .apps .button{margin-top:0}.page-buttons{margin-top:28px}.page-words .page-buttons .button{margin-top:0}
+
 /* Inner pages */
 .page-head{background:var(--forest);color:var(--mist);padding:clamp(40px,6vw,88px) var(--pad) clamp(48px,6vw,88px)}
 .page-head h1{font-size:clamp(44px,6.2vw,92px);max-width:11em}
@@ -229,6 +233,7 @@ footer nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr)
   .mosaic span{font-size:21px;padding:10px 13px 9px;white-space:nowrap}
   form{grid-template-columns:minmax(0,1fr)}
   .chatting .reply{order:-1;margin-top:clamp(20px,9vw,60px)}.line{width:100%}.you{max-width:94%}
+  .apps:has(.button){width:100%}.contact-in .apps .button{width:100%}
   form .button,.words .button,.hero .button,.page-words .button,.service .button,.note .button{width:100%}
   footer{grid-template-columns:minmax(0,1fr)}footer nav{grid-template-columns:1fr 1fr}
 }

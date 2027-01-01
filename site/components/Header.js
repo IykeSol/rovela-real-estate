@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { pages, phone } from '@/lib/content';
 import Mail from './Mail';
+import Apps from './Apps';
 
 export default function Header() {
   const path = usePathname();
@@ -38,7 +39,7 @@ export default function Header() {
           <button className="burger close" type="button" aria-label="Close menu" onClick={hide}><span /><span /></button>
         </div>
         <nav aria-label="Menu">{links(true)}</nav>
-        <div className="menu-end"><a href={phone.link}>{phone.shown}</a><Mail /></div>
+        <div className="menu-end"><a href={phone.link}>{phone.shown}</a><Mail /><Apps /></div>
       </dialog>
     </header>
   );

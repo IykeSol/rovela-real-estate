@@ -1,5 +1,6 @@
 import { phone } from '@/lib/content';
 import Mail from './Mail';
+import Apps from './Apps';
 
 export const Star = () => (
   <svg className="star" viewBox="0 0 100 110" aria-hidden="true"><path d="M50 0C55 33 68 48 100 55 68 62 55 77 50 110 45 77 32 62 0 55 32 48 45 33 50 0Z" /></svg>
@@ -24,9 +25,10 @@ export const CallUs = () => (
   <section className="contact">
     <img className="contact-photo" src="/images/lagos.webp" width="2000" height="900" loading="lazy" alt="Rooftops of Yaba, Lagos under a wide evening sky" />
     <div className="contact-in">
-      <h2>Rather talk? Call us.</h2>
+      <h2>Rather talk? Call or chat.</h2>
       <a className="number" href={phone.link}>{phone.shown}</a>
       <Mail className="mail" />
+      <Apps button />
     </div>
   </section>
 );

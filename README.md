@@ -12,7 +12,7 @@ A visitor writes in their own words. An n8n workflow checks the message, takes o
 |---|---|
 | `site/` | The website, built with Next.js and React |
 | `n8n/` | Runs n8n as a container on Vercel with a Postgres database |
-| `workflows/` | The enquiry workflow and the error alert, ready to import into n8n |
+| `workflows/` | The enquiry workflow, the Telegram chat and the error alert, ready to import into n8n |
 
 ## Run the website on your computer
 
@@ -31,6 +31,7 @@ Then open http://localhost:4321. Put these settings in `site/.env.local` first, 
 | `N8N_URL` | The address of your n8n |
 | `ROVELA_WEBSITE_SECRET` | The secret your n8n checks in the `x-rovela-key` header |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | The email shown to visitors (optional) |
+| `NEXT_PUBLIC_TELEGRAM_BOT` | The name of your Telegram bot, without @ (optional) |
 
 Keep `.env.local` out of the code. On Vercel, add the settings under the project's environment variables.
 
@@ -42,6 +43,9 @@ Keep `.env.local` out of the code. On Vercel, add the settings under the project
 4. Switch the workflow on.
 5. For error alerts, also import `workflows/rovela-error-alert.json`, then choose it as the Error Workflow in the enquiry workflow's settings.
 6. To get an email for each enquiry and send the customer a confirmation, run `node n8n/connect-email.js`. It needs a Gmail address and a Google app password.
+7. To let customers chat on Telegram, import `workflows/rovela-telegram-chat.json`, add the Gemini and email credentials, create a bot with @BotFather in Telegram, then run `node n8n/connect-telegram.js`. Chats are saved in the same `rovela_leads` table.
+
+The WhatsApp links open a normal chat with the agency's number, which is set in `site/lib/content.js`.
 
 ## Photos and fonts
 

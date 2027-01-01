@@ -3,3 +3,5 @@
 set-login.js
 connect-online.js
 files/public
+connect-email.js
+connect-telegram.js

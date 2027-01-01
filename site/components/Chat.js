@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { phone } from '@/lib/content';
+import { phone, whatsapp } from '@/lib/content';
 
 const lines = (t) => t.split(/\n+/).filter(Boolean).map((line, i) => <p key={i}>{line}</p>);
 
@@ -69,14 +69,14 @@ export default function Chat({ chat, setChat, arrive }) {
       </div>
       {waiting && <p className="writing" role="status">Sending your answer<span>.</span><span>.</span><span>.</span></p>}
       {chat.closed || !chat.pass ? (
-        <p className="ended">We have your messages, and an agent will take it from here. To add something now, call <a href={phone.link}>{phone.shown}</a>.</p>
+        <p className="ended">We have your messages, and an agent will take it from here. To add something now, call <a href={phone.link}>{phone.shown}</a> or <a href={whatsapp} target="_blank" rel="noopener">chat on WhatsApp</a>.</p>
       ) : (
         <form className="answer" onSubmit={send} noValidate>
           <label htmlFor="answer">Your answer</label>
           <textarea id="answer" ref={box} rows="2" maxLength="1500" value={draft} onChange={(e) => { setDraft(e.target.value); setProblem(''); }} onKeyDown={key} aria-invalid={Boolean(problem)} aria-describedby="answer-problem" />
           <p className="error" id="answer-problem" role="alert">{problem}</p>
           <button className="button leaf" type="submit" disabled={Boolean(waiting)}>Send answer</button>
-          <p className="small">Replies here are automatic. An agent will contact you by phone or email.</p>
+          <p className="small">Replies here are automatic. An agent will contact you by phone, WhatsApp or email. To write to us yourself, <a href={whatsapp} target="_blank" rel="noopener">chat on WhatsApp</a>.</p>
         </form>
       )}
     </div>

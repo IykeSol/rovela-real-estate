@@ -112,7 +112,7 @@ export default function Enquiry() {
           <form onSubmit={submit} noValidate>
             <div className="field wide"><label htmlFor="message">Your message</label><textarea ref={box} rows="5" maxLength="1500" {...checked('message')} />{error('message')}</div>
             <div className="field"><label htmlFor="name">Your name</label><input autoComplete="name" maxLength="100" {...checked('name')} />{error('name')}</div>
-            <div className="field"><label htmlFor="phone">Phone number (optional)</label><input type="tel" autoComplete="tel" maxLength="40" {...field('phone')} /></div>
+            <div className="field"><label htmlFor="phone">WhatsApp or phone number (optional)</label><input type="tel" autoComplete="tel" maxLength="40" {...field('phone')} /></div>
             <div className="field wide"><label htmlFor="email">Email</label><input type="email" autoComplete="email" maxLength="200" {...checked('email')} />{error('email')}</div>
             <div className="trap" aria-hidden="true"><label htmlFor="website">Leave this empty</label><input tabIndex="-1" autoComplete="off" {...field('website')} /></div>
             <button className="button gold" type="submit" disabled={sending}>Send message</button>

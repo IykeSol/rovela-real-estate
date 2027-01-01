@@ -1,5 +1,9 @@
 export const address = 'https://rovela-real-estate.vercel.app';
 export const phone = { shown: '0812 683 2604', link: 'tel:+2348126832604' };
+export const whatsapp = 'https://wa.me/2348126832604?text=' + encodeURIComponent('Hello Rovela, I want to ask about a property. ');
+// The name of the Telegram bot, without @. The link stays hidden until n8n/connect-telegram.js sets it.
+const bot = process.env.NEXT_PUBLIC_TELEGRAM_BOT || '';
+export const telegram = /^\w{5,32}$/.test(bot) ? 'https://t.me/' + bot : '';
 // Set in Vercel, or in .env.local on your computer. Without it, the website shows only the phone number.
 export const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || '';
 

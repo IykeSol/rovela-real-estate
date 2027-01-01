@@ -125,7 +125,7 @@ function showOnWebsite(address) {
   if (!vercel('deploy --prod --yes', '')) throw new Error('The address is saved, but the website did not go live again.');
 }
 
-module.exports = { connect, checkLogin };
+module.exports = { connect, checkLogin, ask, n8n, wake, STORE };
 
 if (require.main === module) (async () => {
   if (!process.stdin.isTTY) throw new Error('Run this in a terminal window.');
