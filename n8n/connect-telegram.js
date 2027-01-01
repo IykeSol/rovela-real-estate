@@ -7,6 +7,7 @@ const { spawnSync } = require('child_process');
 const { ask, n8n, wake, STORE } = require('./connect-email.js');
 
 const WORKFLOW = 'Rovela - Telegram Chat';
+const ENQUIRIES = 'Rovela - Property Enquiry'; // its Telegram Alert step uses the same bot
 const TELEGRAM = 'https://api.telegram.org';
 
 // Asks Telegram itself. The error never repeats the address, because the token is part of it.
@@ -19,7 +20,7 @@ async function telegram(token, method, api = TELEGRAM) {
 }
 
 // Stores the token in n8n, then switches the workflow on, which tells Telegram where to send messages.
-async function connect(o, { token, api = TELEGRAM, workflow = WORKFLOW }) {
+async function connect(o, { token, api = TELEGRAM, workflow = WORKFLOW, enquiries = ENQUIRIES }) {
   const found = (await n8n(o, 'GET', '/workflows?name=' + encodeURIComponent(workflow))).data.filter((w) => w.name === workflow);
   if (found.length !== 1) throw new Error(`Found ${found.length} workflows called "${workflow}", expected one.`);
   const w = await n8n(o, 'GET', '/workflows/' + found[0].id);
@@ -43,6 +44,15 @@ async function connect(o, { token, api = TELEGRAM, workflow = WORKFLOW }) {
     await new Promise((r) => setTimeout(r, 1500));
     const info = await telegram(token, 'getWebhookInfo', api).catch(() => ({}));
     steady = info.url ? steady + 1 : 0;
+  }
+  const other = (await n8n(o, 'GET', '/workflows?name=' + encodeURIComponent(enquiries))).data.find((x) => x.name === enquiries);
+  const e = other && await n8n(o, 'GET', '/workflows/' + other.id);
+  const alerts = e ? e.nodes.filter((n) => n.type === 'n8n-nodes-base.telegram') : [];
+  if (alerts.length) {
+    for (const step of alerts) step.credentials = { telegramApi: { id: credential.id, name: 'Rovela Telegram' } };
+    await n8n(o, 'PUT', '/workflows/' + e.id, { name: e.name, nodes: e.nodes, connections: e.connections, settings: { executionOrder: 'v1', ...(e.settings?.errorWorkflow && { errorWorkflow: e.settings.errorWorkflow }) } });
+    const now = await n8n(o, 'GET', '/workflows/' + e.id);
+    if (e.active && (!now.active || now.activeVersionId !== now.versionId)) await n8n(o, 'POST', `/workflows/${e.id}/activate`);
   }
   if (old) await n8n(o, 'DELETE', '/credentials/' + old).catch(() => {}); // the one used before
 }

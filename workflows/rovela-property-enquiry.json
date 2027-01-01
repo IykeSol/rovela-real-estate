@@ -1058,6 +1058,33 @@
         "errorType": "errorMessage",
         "errorMessage": "={{ $('Receive Enquiry').isExecuted ? 'A new enquiry could not be saved. The customer was asked to try again or call. Please contact them:\\n\\nName: ' + $('Receive Enquiry').first().json.body.name + '\\nEmail: ' + $('Receive Enquiry').first().json.body.email + '\\nPhone: ' + ($('Receive Enquiry').first().json.body.phone || 'not given') + '\\nMessage: ' + $('Receive Enquiry').first().json.body.message : 'A chat message could not be saved. The customer was asked to try again or call. It belongs to lead number ' + $('Receive Follow-up').first().json.body.lead_id + ':\\n\\n' + $('Receive Follow-up').first().json.body.message }}"
       }
+    },
+    {
+      "id": "22b9af88-1738-4b09-87ed-a60315234b58",
+      "name": "Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2000,
+        260
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "",
+        "text": "=<b>{{ $('Remove Personal Details').item.json.leadId ? 'New message from the website' : 'New client from the website' }}</b>\n{{ ([$json.name + ($json.priority ? ' (' + $json.priority + ')' : ''), $json.summary, '', $json.location && 'Place: ' + $json.location, $json.property_type && 'Property: ' + $json.property_type, $json.budget && 'Budget: ' + $json.budget, $json.timeline && 'When: ' + $json.timeline, '', 'They wrote: ' + $json.message.split('\\n\\nCustomer: ').at(-1).slice(0, 700), '', /\\d{7}/.test(String($json.phone).replace(/\\D/g, '')) ? 'WhatsApp: ' + 'https://wa.me/' + $json.phone.replace(/\\D/g, '').replace(/^00/, '').replace(/^2340/, '234').replace(/^0(?=[789]\\d{9}$)/, '234') : 'No phone number yet', 'Email: ' + $json.email].filter((line, i, all) => line || (line === '' && all[i - 1])).join('\\n').replace(/\\n{3,}/g, '\\n\\n')).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "webhookId": "5717c3d6-4bdc-4561-95c6-ff8b6f16ee51",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "disabled": true,
+      "notes": "Goes to the owner's own Telegram. The chat ID is the owner's Telegram number."
     }
   ],
   "connections": {
@@ -1167,6 +1194,11 @@
           },
           {
             "node": "Recent Enquiries",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Telegram Alert",
             "type": "main",
             "index": 0
           }
@@ -1295,6 +1327,11 @@
           },
           {
             "node": "Email Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Telegram Alert",
             "type": "main",
             "index": 0
           }

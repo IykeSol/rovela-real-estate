@@ -943,6 +943,33 @@
         "errorMessage": "={{ 'A Telegram message could not be saved. The customer was asked to try again or call.\\n\\nName: ' + ($('Receive Telegram Message').first().json.message.from.first_name || '') + '\\nTelegram: ' + ($('Receive Telegram Message').first().json.message.from.username ? 'https://t.me/' + $('Receive Telegram Message').first().json.message.from.username : 'no username') + '\\nMessage: ' + $('Receive Telegram Message').first().json.message.text }}"
       },
       "notes": "Marks the run as failed, so the error alert is sent."
+    },
+    {
+      "id": "22e8bb6f-b579-41fd-b26f-351dc73ce8ed",
+      "name": "Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2400,
+        460
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "",
+        "text": "=<b>{{ $('Prepare Message').first().json.leadId ? 'New message from Telegram' : 'New client from Telegram' }}</b>\n{{ ([$('Prepare Message').first().json.name + ($('Follow-up?').first($('Prepare Message').first().json.leadId ? 0 : 1).json.priority ? ' (' + $('Follow-up?').first($('Prepare Message').first().json.leadId ? 0 : 1).json.priority + ')' : ''), $('Follow-up?').first($('Prepare Message').first().json.leadId ? 0 : 1).json.summary, '', $('Follow-up?').first($('Prepare Message').first().json.leadId ? 0 : 1).json.location && 'Place: ' + $('Follow-up?').first($('Prepare Message').first().json.leadId ? 0 : 1).json.location, $('Follow-up?').first($('Prepare Message').first().json.leadId ? 0 : 1).json.property_type && 'Property: ' + $('Follow-up?').first($('Prepare Message').first().json.leadId ? 0 : 1).json.property_type, $('Follow-up?').first($('Prepare Message').first().json.leadId ? 0 : 1).json.budget && 'Budget: ' + $('Follow-up?').first($('Prepare Message').first().json.leadId ? 0 : 1).json.budget, $('Follow-up?').first($('Prepare Message').first().json.leadId ? 0 : 1).json.timeline && 'When: ' + $('Follow-up?').first($('Prepare Message').first().json.leadId ? 0 : 1).json.timeline, '', 'They wrote: ' + $('Prepare Message').first().json.message.split('\\n\\nCustomer: ').at(-1).slice(0, 700), '', /\\d{7}/.test(String($('Prepare Message').first().json.phone).replace(/\\D/g, '')) ? 'WhatsApp: ' + 'https://wa.me/' + $('Prepare Message').first().json.phone.replace(/\\D/g, '').replace(/^00/, '').replace(/^2340/, '234').replace(/^0(?=[789]\\d{9}$)/, '234') : 'No phone number yet', $('Prepare Message').first().json.link && 'Telegram: ' + $('Prepare Message').first().json.link].filter((line, i, all) => line || (line === '' && all[i - 1])).join('\\n').replace(/\\n{3,}/g, '\\n\\n')).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "webhookId": "63fe9466-3206-40d4-80ad-b76338435bbe",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "disabled": true,
+      "notes": "Goes to the owner's own Telegram. The chat ID is the owner's Telegram number."
     }
   ],
   "connections": {
@@ -1128,6 +1155,11 @@
         [
           {
             "node": "Email Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Telegram Alert",
             "type": "main",
             "index": 0
           }
