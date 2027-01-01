@@ -45,6 +45,7 @@ Keep `.env.local` out of the code. On Vercel, add the settings under the project
 6. To get an email for each enquiry and send the customer a confirmation, run `node n8n/connect-email.js`. It needs a Gmail address and a Google app password.
 7. To let customers chat on Telegram, import `workflows/rovela-telegram-chat.json`, add the Gemini and email credentials, create a bot with @BotFather in Telegram, then run `node n8n/connect-telegram.js`. Chats are saved in the same `rovela_leads` table.
 8. To get a short summary of every customer message on your own Telegram, press Start in your bot, then put your Telegram number in the Chat ID of the `Telegram Alert` step in both workflows and switch the step on. Your number is in the email column of `rovela_leads`, after `telegram:`, once you have written to the bot.
+9. For the WhatsApp chat, import `workflows/rovela-whatsapp-chat.json` and choose your Gemini, email and Telegram logins in it. Create a Meta app with the WhatsApp use case, then run `node n8n/connect-whatsapp.js`. It asks for the App ID, App secret and access token, stores them in n8n only, and switches the chat on. A number used this way cannot be used in the WhatsApp app at the same time.
 
 The WhatsApp links open a normal chat with the agency's number, which is set in `site/lib/content.js`.
 
